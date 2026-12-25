@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patricia Sumile | Cakes and Money Bouquets</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbfaf7;color:#0a0a0a;font:16px/1.5 'Inter Tight',system-ui,sans-serif;overflow-x:hidden}
+nav{position:sticky;top:10px;z-index:9;max-width:760px;margin:10px auto;display:flex;gap:6px;align-items:center;padding:8px 8px 8px 20px;border-radius:99px;background:#fffc;backdrop-filter:blur(14px);border:1px solid #0001;box-shadow:0 8px 30px #0001}nav b{margin-right:auto}
+main{max-width:1100px;margin:auto;padding:16px}
+button{font:600 15px 'Inter Tight',system-ui;border:1px solid #0003;background:#fff;color:#000;border-radius:99px;padding:10px 18px;cursor:pointer;transition:transform .15s}button:hover{transform:translateY(-2px)}button.go{background:#000;border-color:#000;color:#fff}
+h1{font-weight:900;text-transform:uppercase;text-align:center;font-size:clamp(44px,10vw,120px);line-height:.9;letter-spacing:-.045em;margin:40px 0 0}h2{font-size:36px;letter-spacing:-.03em}
+.script{display:block;text-align:center;font:clamp(72px,17vw,200px)/1.1 'Permanent Marker',cursive;color:#10e545;transform:rotate(-6deg);text-shadow:4px 4px 0 #000}
+.lead{text-align:center;max-width:480px;margin:24px auto 16px;font-size:19px}.c{text-align:center}
+.dark{background:#000;color:#fff;margin:60px calc(50% - 50vw) 0;padding:40px 0 60px;overflow:hidden}.dark h2{text-align:center}
+.track{display:flex;width:max-content;animation:run 40s linear infinite}.track:hover,.track:focus-within{animation-play-state:paused}@keyframes run{to{transform:translateX(-50%)}}
+.card{width:250px;margin-right:14px;flex:none;border:0;border-radius:22px;padding:30px 16px 16px;text-transform:uppercase}.card img{width:100%;height:190px;object-fit:cover;border-radius:14px;display:block;margin-bottom:14px}.card svg{width:100%;height:190px;display:block;margin-bottom:14px}.card:nth-child(even){padding-top:64px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;align-items:start}
+.box{background:#fff;border:1px solid #0001;border-radius:24px;padding:22px;margin-bottom:14px;box-shadow:0 12px 40px #0000000d}.side{position:sticky;top:80px}
+label{display:block;font-weight:600;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #ccc;border-radius:12px;background:#fff}input[type=checkbox]{width:auto}input[type=color]{height:46px;padding:4px}
+.pick{display:flex;gap:8px;flex-wrap:wrap}.pick button.on{background:#10e545;border-color:#000}
+#pv svg{width:100%;height:230px}
+img.ref{max-width:100%;max-height:220px;border-radius:14px;display:block;margin:10px auto}
+table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px solid #eee}td+td{text-align:right}
+@media(max-width:700px){.side{position:static}nav button{padding:8px 11px}nav b{font-size:13px}}
+.inv{max-width:760px;margin:auto;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px #0002;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ih{background:#000;color:#fff;padding:28px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.ih h2{margin:0;font-size:30px}.ih a{color:#10e545}.ih small{display:block;color:#bbb}
+.badge{display:inline-block;background:#ffe08a;color:#000;border-radius:99px;padding:4px 14px;font-weight:600;font-size:13px}
+.ib{padding:28px}.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}.info small{display:block;color:#666}.info b{overflow-wrap:anywhere}
+.it{border-top:1px dashed #bbb;padding:14px 0;overflow-wrap:anywhere}
+.grand{display:flex;justify-content:space-between;align-items:center;background:#10e545;border-radius:16px;padding:16px 20px;margin-top:16px;font-weight:900;font-size:24px}
+@media print{main{padding:0}.inv{box-shadow:none}.it{break-inside:avoid}}
+@media print{nav,.noprint{display:none}.box{box-shadow:none}}
+</style></head><body>
+<nav><b>Patricia Sumile</b><button onclick="go('home')">Home</button><button onclick="fresh('Cake')">Customize</button><button onclick="go('cart')">Cart <span id="n">0</span></button></nav>
+<main id="app"></main>
+<script>
+/* EDIT DITO: presyo at contact details */
+const BIZ={name:'Patricia Sumile',loc:'Santa Rosa, Cadatal Street, Bataan, Philippines',fb:'Patricia Sumile',fbUrl:'https://www.facebook.com/share/1A8qK5y5xy/',email:'[Business Email]',phone:'[Business Number]'};
+const FEE={bouquet:250,layer:[350,600,900,1200],delivery:150,flowers:150,birthday:100,card:30};
+const CAKES=['Single-Layer','Two-Layer','Three-Layer','Luxury','Birthday','Graduation','Anniversary','Customized'],BQ=['Classic','Rose','Graduation','Luxury'];
+const COL=['#ffb3cf','#bfe3ff','#ffe08a','#d6c2ff'];
+const $=id=>document.getElementById(id),P=n=>'₱'+n.toLocaleString(),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let cart=[],order=null,o={},editing=null;
+try{cart=JSON.parse(localStorage.getItem('cart2')||'[]')}catch(e){}
+function save(){try{localStorage.setItem('cart2',JSON.stringify(cart))}catch(e){}$('n').textContent=cart.length}
+function go(p){({home,build,cart:cartPage,checkout,receipt})[p]();window.scrollTo(0,0)}
+function cakeArt(n,col,rib='#c8246b',money,deco){let s='<svg viewBox="0 0 200 180"><ellipse cx="100" cy="166" rx="88" ry="10" fill="#8886"/>';const h=Math.min(34,120/n);
+for(let i=0;i<n;i++){const w=160-(n>1?i*90/(n-1):40),y=165-(i+1)*h,x=100-w/2;s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${col}" stroke="#000" stroke-width="2"/><rect x="${x}" y="${y+h-10}" width="${w}" height="6" fill="${rib}"/>`;
+if(money)for(let k=x+8;k<x+w-14;k+=14)s+=`<rect x="${k}" y="${y+5}" width="10" height="${h-18}" rx="5" fill="#cfe9c4" stroke="#245c2a"/>`}
+const t=165-n*h;s+=`<path d="M100 ${t}v-18" stroke="#000" stroke-width="4"/><circle cx="100" cy="${t-22}" r="5" fill="#ff9d00"/>`;if(deco)s+=`<text x="30" y="30" font-size="24">🎉</text><text x="146" y="30" font-size="24">🎈</text>`;return s+'</svg>'}
+function bqArt(col,rib='#c8246b',fl){let s='<svg viewBox="0 0 200 180"><path d="M35 70L100 172L165 70Z" fill="'+col+'" stroke="#000" stroke-width="2"/>';[-48,-24,0,24,48].forEach(a=>s+=`<rect x="86" y="18" width="28" height="80" rx="12" fill="#cfe9c4" stroke="#245c2a" stroke-width="2" transform="rotate(${a} 100 130)"/>`);
+if(fl)s+='<g font-size="30"><text x="30" y="75">🌸</text><text x="135" y="75">🌷</text><text x="84" y="95">🌹</text></g>';return s+`<path d="M62 118h76v12H62z" fill="${rib}"/></svg>`}
+const strip=(list,type)=>{const one=list.map((d,i)=>`<button class="card" style="background:${COL[i%4]};color:#000" onclick="fresh('${type}','${d}')">${type=='Cake'?cakeArt(d[0]=='T'?(d[1]=='w'?2:3):d[0]=='S'?1:2,'#fff','#000',0,d[0]=='B'):bqArt('#fff')}<img src="photos/${type.toLowerCase()}-${d.toLowerCase()}.jpg" alt="" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"><b>${d} ↗</b></button>`).join('');return`<div class="track">${one}${one}</div>`};
+function home(){$('app').innerHTML=`<h1>Every special<br>day needs</h1><span class="script">sorpresa</span><p class="lead">Custom cakes, may pera man o wala, at money bouquets na gawa para sa mahal mo.</p><p class="c"><button class="go" onclick="fresh('Cake')">Order a cake</button> <button onclick="fresh('Bouquet')">Order a money bouquet</button></p><section class="dark"><h2>Cakes</h2>${strip(CAKES,'Cake')}<h2>Money bouquets</h2>${strip(BQ,'Bouquet')}</section>`}
+function fresh(type,design){editing=null;o={type,design:design||(type=='Cake'?CAKES[0]:BQ[0]),layers:1,money:false,den:100,qty:50,color:'#ffb3cf',rib:'#c8246b',flowers:false,bday:false,who:'',occ:'',msg:'',img:''};go('build')}
+const hasMoney=x=>x.type=='Bouquet'||x.money;
+const cost=x=>{const money=hasMoney(x)?x.den*x.qty:0,fee=x.type=='Cake'?FEE.layer[x.layers-1]:FEE.bouquet,dec=(x.type=='Bouquet'&&x.flowers?FEE.flowers:0)+(x.type=='Cake'&&x.bday?FEE.birthday:0)+(x.msg.trim()?FEE.card:0);return{money,fee,dec,total:money+fee+dec}};
+const opt=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+const pick=(k,list)=>`<div class="pick">${list.map(([v,t])=>`<button type="button" class="${o[k]===v?'on':''}" onclick="set('${k}',${typeof v=='string'?`'${v}'`:v},1)">${t}</button>`).join('')}</div>`;
+function set(k,v,redraw){if(k=='type'&&v!=o.type)o.design=v=='Cake'?CAKES[0]:BQ[0];o[k]=v;redraw?build():preview()}
+const txt=(k,l)=>`<label>${l}<input value="${E(o[k])}" oninput="set('${k}',this.value)"></label>`;
+const chk=(k,l)=>`<label><input type="checkbox" ${o[k]?'checked':''} onchange="set('${k}',this.checked)"> ${l}</label>`;
+function build(){const cake=o.type=='Cake';$('app').innerHTML=`<h2>${cake?'Design your cake':'Build your money bouquet'}</h2><div class="two"><div class="box">
+${pick('type',[['Cake','🎂 Cake'],['Bouquet','💐 Money Bouquet']])}
+<label>Design<select onchange="set('design',this.value)">${opt(cake?CAKES:BQ,o.design)}</select></label>
+${cake?`<label>Layers</label>${pick('layers',[[1,'1'],[2,'2'],[3,'3'],[4,'4']])}<label>Gusto mo ba ng pera sa cake?</label>${pick('money',[[false,'Cake lang'],[true,'Money cake']])}
+<label>Upload ng gusto mong cake design (optional)<input type="file" accept="image/*" onchange="upload(this.files[0])"></label>${o.img?`<img class="ref" src="${o.img}" alt="Uploaded design"><button onclick="set('img','',1)">Remove photo</button>`:''}`:''}
+${hasMoney(o)?`<label>Bill denomination<select onchange="set('den',+this.value)">${opt([20,50,100,200,500,1000],o.den)}</select></label><label>Number of bills<input type="number" min="1" max="500" value="${o.qty}" oninput="set('qty',Math.min(500,Math.max(0,Math.floor(+this.value||0))))"></label>`:''}
+<label>${cake?'Cake':'Wrapper'} color<input type="color" value="${o.color}" oninput="set('color',this.value)"></label><label>Ribbon color<input type="color" value="${o.rib}" oninput="set('rib',this.value)"></label>
+${cake?chk('bday',`Birthday decorations (+${P(FEE.birthday)})`)+txt('who','Name on the cake'):chk('flowers',`Artificial flowers (+${P(FEE.flowers)})`)}
+${txt('occ','Occasion')}<label>Greeting card message (+${P(FEE.card)})<textarea oninput="set('msg',this.value)">${E(o.msg)}</textarea></label></div>
+<div class="side"><div class="box" id="pv"></div><p id="err"></p><button class="go" onclick="add()">${editing!=null?'Save changes':'Add to cart'}</button></div></div>`;preview()}
+function preview(){const c=cost(o);$('pv').innerHTML=(o.type=='Cake'?cakeArt(o.layers,o.color,o.rib,o.money,o.bday):bqArt(o.color,o.rib,o.flowers))+`<p class="c"><b>${E(o.who)}</b></p><table>${hasMoney(o)?`<tr><td>${o.qty} × ${P(o.den)}</td><td>${P(c.money)}</td></tr>`:''}<tr><td>${o.type} price / service</td><td>${P(c.fee)}</td></tr><tr><td>Decorations</td><td>${P(c.dec)}</td></tr><tr><td><b>Total</b></td><td><b>${P(c.total)}</b></td></tr></table><small>Sample preview lang.</small>`}
+function upload(f){if(!f)return;const i=new Image();i.onload=()=>{const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);set('img',c.toDataURL('image/jpeg',.8),1)};i.onerror=()=>$('err').textContent='Hindi mabasa ang photo. Gumamit ng JPG o PNG.';i.src=URL.createObjectURL(f)}
+function add(){if(hasMoney(o)&&!o.qty){$('err').textContent='Ilagay kung ilang bills.';return}editing!=null?cart[editing]={...o}:cart.push({...o});editing=null;save();go('cart')}
+const name=x=>x.type=='Cake'?`${x.design} ${x.money?'Money Cake':'Cake'}, ${x.layers} layer(s)`:`${x.design} Money Bouquet`;
+const desc=x=>[name(x),hasMoney(x)&&`${x.qty} × ${P(x.den)}`,`color ${x.color}, ribbon ${x.rib}`,x.type=='Bouquet'&&x.flowers&&'artificial flowers',x.type=='Cake'&&x.bday&&'birthday decorations',x.type=='Cake'&&x.who&&'name: '+x.who,x.occ&&'occasion: '+x.occ,x.msg&&'card: '+x.msg,x.img&&'may design photo (ise-send sa chat)'].filter(Boolean).join('; ');
+const item=x=>`${E(desc(x))}${x.img?`<img class="ref" src="${x.img}" alt="Design">`:''}<br><b>${P(cost(x).total)}</b>`;
+function edit(i){editing=i;o={...cart[i]};go('build')}
+function del(i){cart.splice(i,1);editing=null;save();cartPage()}
+function cartPage(){$('app').innerHTML='<h2>Your cart</h2>'+(cart.length?cart.map((x,i)=>`<div class="box">${item(x)}<p><button onclick="edit(${i})">Edit</button> <button onclick="del(${i})">Remove</button></p></div>`).join('')+`<button onclick="fresh('Cake')">Add another</button> <button class="go" onclick="go('checkout')">Continue to details</button>`:`<p>Wala pang laman.</p><button class="go" onclick="fresh('Cake')">Customize a gift</button>`)}
+function checkout(){$('app').innerHTML=`<h2>Your details</h2><form class="box" onsubmit="place(event)"><label>Full name<input name="Name" required></label><label>Contact number<input name="Contact" type="tel" required></label><label>Email<input name="Email" type="email" required></label><label>Delivery or pickup<select name="Method" onchange="this.form.Address.required=this.value=='Delivery'"><option>Pickup</option><option>Delivery</option></select></label><label>Delivery address<input name="Address"></label><label>Special instructions<textarea name="Notes"></textarea></label><p><button class="go">Checkout</button> <button type="button" onclick="go('cart')">Back to cart</button></p></form>`}
+function place(ev){ev.preventDefault();if(!cart.length)return go('cart');order={ref:'PS-'+Date.now().toString(36).toUpperCase(),date:new Date().toLocaleString('en-PH'),c:Object.fromEntries(new FormData(ev.target)),items:cart};cart=[];save();go('receipt')}
+function totals(){let m=0,f=0,d=0;order.items.forEach(x=>{const c=cost(x);m+=c.money;f+=c.fee;d+=c.dec});const v=order.c.Method=='Delivery'?FEE.delivery:0;return{'Total money value':m,'Cake / bouquet fee':f,'Decoration fee':d,'Delivery fee':v,'Grand total':m+f+d+v}}
+const text=()=>[`ORDER ${order.ref} (${order.date})`,'Status: Pending Confirmation',...Object.entries(order.c).map(([k,v])=>k+': '+v),...order.items.map((x,i)=>`${i+1}. ${desc(x)}`),...Object.entries(totals()).map(([k,v])=>k+': '+P(v))].join('\n');
+function receipt(){const t=totals(),g=t['Grand total'];delete t['Grand total'];$('app').innerHTML=`<div class="inv"><div class="ih"><div><h2>${BIZ.name}</h2><small>${BIZ.loc}</small><small>Facebook: <a href="${BIZ.fbUrl}" target="_blank">${BIZ.fb}</a></small><small>Email: ${BIZ.email}</small><small>Contact: ${BIZ.phone}</small></div><div><small>Order receipt</small><b>${order.ref}</b><small>${order.date}</small><p><span class="badge">Pending Confirmation</span></p></div></div>
+<div class="ib"><div class="info">${Object.entries(order.c).map(([k,v])=>`<div><small>${k}</small><b>${E(v)||'Wala'}</b></div>`).join('')}</div>${order.items.map(x=>`<div class="it">${item(x)}</div>`).join('')}<table>${Object.entries(t).map(([k,v])=>`<tr><td>${k}</td><td>${P(v)}</td></tr>`).join('')}</table><div class="grand"><span>Grand total</span><span>${P(g)}</span></div><p class="c">Salamat sa pag-order! Hindi pa ito bayad o confirmed.</p></div></div>
+<div class="noprint c"><p>I-send ang order kay ${BIZ.name} para makumpirma.</p><button class="go" onclick="window.print()">Download receipt (PDF)</button> <button onclick="share()">Share via Facebook</button> <button onclick="mail()">Send via email</button> <button onclick="copyText()">Copy order details</button> <button onclick="go('home')">Back to website</button><div id="ok"></div></div>`}
+function copyText(){const fail=()=>$('ok').innerHTML='<p>Kopyahin ito:</p><textarea rows="10">'+E(text())+'</textarea>';if(!navigator.clipboard)return fail();navigator.clipboard.writeText(text()).then(()=>$('ok').textContent='Nakopya na. I-paste sa Messenger.').catch(fail)}
+function share(){copyText();window.open(BIZ.fbUrl)}
+function mail(){location.href='mailto:'+(BIZ.email.includes('@')?BIZ.email:'')+'?subject='+order.ref+'&body='+encodeURIComponent(text())}
+save();home();
+</script></body></html>
